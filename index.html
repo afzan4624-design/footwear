@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MUBARAK FOOTWEAR</title>
+<style>
+body{font-family:Arial;margin:10px;background:#f5f5f5;}
+.header{display:flex;justify-content:space-between;align-items:center;
+background:#2196F3;color:white;padding:10px;border-radius:10px;}
+.row{display:flex;gap:8px;margin:8px 0;}
+.row input,.row select,.row button{flex:1;padding:10px;}
+#products{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.product{background:#fff8c4;border:1px solid #ccc;border-radius:10px;
+padding:8px;text-align:center;}
+.product img{width:100%;height:120px;object-fit:cover;}
+.price{color:red;font-weight:bold;font-size:18px;}
+.deletebtn{background:red;color:white;border:none;padding:8px;}
+</style>
+<script>
+function refreshPage(){location.reload();}
+function searchProduct(){
+ let q=document.getElementById("search").value.toLowerCase();
+ let cards=document.getElementsByClassName("product");
+ let found=false;
+ for(let i=0;i<cards.length;i++){
+   let t=cards[i].innerText.toLowerCase();
+   if(t.indexOf(q)>-1 || q==""){
+      cards[i].style.display="block";
+      found=true;
+   }else{
+      cards[i].style.display="none";
+   }
+ }
+ document.getElementById("msg").innerHTML =
+ found ? "" : "Product Not Available";
+}
+function updateSizes(){
+ let c=document.getElementById("category").value;
+ let box=document.getElementById("sizes");
+ if(c=="childboy" || c=="childgirl"){
+   box.innerHTML='1 <input type="checkbox"> 2 <input type="checkbox"> 3 <input type="checkbox"> 4 <input type="checkbox"> 5 <input type="checkbox"> 11 <input type="checkbox"> 12 <input type="checkbox"> 13 <input type="checkbox">';
+ }else{
+   box.innerHTML='5 <input type="checkbox"> 6 <input type="checkbox"> 7 <input type="checkbox"> 8 <input type="checkbox"> 9 <input type="checkbox"> 10 <input type="checkbox">';
+ }
+}
+function saveProducts(){
+ localStorage.setItem("products",
+ document.getElementById("products").innerHTML);
+}
+function loadProducts(){
+ let d=localStorage.getItem("products");
+ if(d) document.getElementById("products").innerHTML=d;
+}
+
+function addProduct(){
+let name = prompt("Enter Product Name");
+let model = prompt("Enter Model Number");
+let price = prompt("Enter Price");
+let fileInput = document.querySelector('input[type="file"]');
+if(!fileInput.files[0]){
+ alert("Please choose a photo");
+ return;
+}
+let reader = new FileReader();
+reader.onload = function(e){
+ let div = document.createElement("div");
+ div.className = "product";
+ div.innerHTML =
+ "<img src='" + e.target.result + "'>" +
+ "<h4>" + name + "</h4>" +
+ "<p>Model: " + model + "</p>" +
+ "<div class='price'> " + price + "</div>" +
+ "<button class='deletebtn' onclick='this.parentElement.remove()'>Delete</button>";
+ document.getElementById("products").appendChild(div);
+ saveProducts();
+
+};
+reader.readAsDataURL(fileInput.files[0]);
+}
+
+</script>
+</head>
+<body onload="loadProducts();updateSizes();">
+<div class="header">
+<div> MUBARAK FOOTWEAR</div>
+<button onclick="refreshPage()"> Refresh</button>
+</div>
+<div class="row">
+<input id="search" placeholder="Search Name or Model">
+<button onclick="searchProduct()">Search</button>
+</div>
+<p id="msg" style="color:red;"></p>
+<div class="row">
+<input placeholder="Product Name">
+<input placeholder="Model Number">
+</div>
+<div class="row">
+<input placeholder="Price">
+<select id="category" onchange="updateSizes()">
+<option value="male">Male</option>
+<option value="female">Female</option>
+<option value="childboy">Child Boy</option>
+<option value="childgirl">Child Girl</option>
+</select>
+</div>
+<div id="sizes"></div>
+<br>
+<input type="checkbox"> All Sizes Available
+<br><br>
+<input type="file" accept="image/*" capture="environment">
+<button onclick="addProduct()">Add Product</button>
+<hr>
+<div id="products">
+<div class="product">
+<img src="https://via.placeholder.com/150">
+<h4>Sample Shoe</h4>
+<p>Model M101</p>
+<p>Male</p>
+<div class="price"> 599</div>
+<button class="deletebtn">Delete</button>
+</div>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+import { getDatabase, ref , push  } from"https://www.gstatic.com/firebasejs/12.0.0/firebase-database.js";
+const firebaseConfig = {
+ apiKey: "AIzaSyDBvPkS3J_lI88HwJz-QIHLCckSosBwKSw",
+ authDomain: "mubarak-footwer.firebaseapp.com",
+ databaseURL: "https://mubarak-footwer-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId: "mubarak-footwer",
+ storageBucket: "mubarak-footwer.firebasestorage.app",
+ messagingSenderId: "716780905803",
+ appId: "1:716780905803:web:b4c24b619a11499424b4ce",
+ measurementId: "G-0E0EC2EY6P"
+};
+const app = initializeApp(firebaseConfig);
+const db=getDatabase(app);
+window.db=db;
+
+console.log(typeof push);
+</script>
+</body>
+</html>
